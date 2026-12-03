@@ -2,7 +2,7 @@
 # Refresh with: docker buildx imagetools inspect python:3.12-slim
 FROM python:3.12-slim@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704 AS base
 
-LABEL maintainer="Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+LABEL maintainer="Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 LABEL description="Pacs008 ISO 20022 pacs.008 XML Generation API"
 
 WORKDIR /app
