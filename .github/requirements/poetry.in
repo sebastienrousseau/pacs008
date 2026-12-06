@@ -4,8 +4,9 @@
 # (OpenSSF Scorecard Pinned-Dependencies). poetry.lock carries the hashes
 # of everything Poetry then installs. Keep in step with the Poetry that
 # wrote poetry.lock. CI installs it on Python 3.12, so it is compiled for
-# 3.12: filelock <= 4.2.0 (GHSA-9vhv-jxww-xfm5, GHSA-567q-5qvw-pf92,
-# GHSA-v4x8-3wr5-3wq8) is fixed in 4.2.1, which needs Python 3.11.
+# 3.12: filelock < 4.3.0 (GHSA-jcf5-mpj4-xfg8 and 29 other advisories
+# published 2026-12-04; earlier GHSA-9vhv-jxww-xfm5, GHSA-567q-5qvw-pf92,
+# GHSA-v4x8-3wr5-3wq8) is fixed in 4.3.0, which needs Python 3.11.
 # Regenerate with: make pip-compile
 poetry==2.5.1
-filelock>=4.2.1
+filelock>=4.3.0
