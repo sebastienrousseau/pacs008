@@ -1,4 +1,4 @@
-.PHONY: help install dev test lint format type-check security clean docs docker smoke examples audit pip-compile fuzz complexity
+.PHONY: help install dev test lint format type-check security clean docs docker smoke examples audit pip-compile fuzz complexity mutation
 
 PYTHON ?= python3
 POETRY ?= poetry
@@ -98,5 +98,8 @@ pip-compile: ## Regenerate hash-pinned $(REQS)/*.txt from their .in files (needs
 
 fuzz: ## Atheris for FUZZ_SECONDS (default 60); Linux x86_64 with $(REQS)/fuzz.txt installed
 	$(POETRY) run python fuzz/fuzz_parse.py fuzz/corpus -max_total_time=$(or $(FUZZ_SECONDS),60)
+
+mutation: ## mutmut 3 over pacs008/ (slow, not in check); MUTANTS='pacs008.mod.*' narrows the run
+	$(POETRY) run mutmut run $(if $(MUTANTS),'$(MUTANTS)')
 
 check: lint type-check complexity security test examples ## Run all checks

@@ -25,6 +25,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   84.2.0, myst-parser 4.0.1 (range `<5`, docutils 0.21.2) and
   pydata-sphinx-theme 0.17.1 (range `<0.18`). No package enters or
   leaves `poetry.lock`.
+- mutmut 3.10.0 in the dev group (Dependabot #71, from 2.5.1; range
+  `>=3.10.0,<4.0`). mutmut 3 needs explicit configuration, so
+  `pyproject.toml` gains a `[tool.mutmut]` section and the Makefile a
+  `make mutation` target (`MUTANTS='pacs008.mod.*'` narrows a run);
+  `mutants/` is gitignored. The lock gains libcst, setproctitle,
+  textual, linkify-it-py and pyyaml-ft (dev only, approved by name and
+  recorded in `docs/DEPENDENCIES.md`) and drops glob2, junit-xml, parso,
+  pony and toml.
 
 ### Security
 

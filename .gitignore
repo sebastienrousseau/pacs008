@@ -36,3 +36,6 @@ pacs008/tmp/
 # Benchmarks
 .benchmarks/
 .venv-audit/
+
+# mutmut 3 working tree (make mutation)
+mutants/

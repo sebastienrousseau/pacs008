@@ -64,7 +64,7 @@ types-setuptools = ">=65,<85"
 # complexity-baseline.json records the numbers these versions report.
 radon = "==6.0.1"
 complexipy = { version = "==8.1.0", python = "<3.16" }
-mutmut = "^2.4.0"
+mutmut = ">=3.10.0,<4.0"
 hypothesis = "^6.0.0"
 memory-profiler = ">=0.60,<0.62"
 sphinx = "^7.0.0"
@@ -137,6 +137,48 @@ combine_as_imports = true
 known_first_party = "pacs008"
 known_third_party = "xmlschema"
 skip = ["tmp_env", ".venv", ".git", ".eggs"]
+
+[tool.mutmut]
+# mutmut 3: `make mutation`. Mutants are generated under mutants/
+# (gitignored) and each one runs the tests below without the coverage
+# addopts, whose fail-under would mark every mutant as killed. The
+# complexity-baseline test is deselected there: it measures the source
+# tree, which under mutants/ is mutmut's generated trampolines.
+source_paths = ["pacs008/"]
+pytest_add_cli_args_test_selection = ["tests/"]
+pytest_add_cli_args = [
+    "--no-cov",
+    "--deselect",
+    "tests/test_check_complexity.py::test_the_tree_matches_its_baseline",
+]
+# Repository files the tests read, copied next to the mutants: every
+# tracked top-level entry mutmut does not copy itself.
+also_copy = [
+    ".dockerignore",
+    ".gitattributes",
+    ".github/",
+    ".gitignore",
+    ".pre-commit-config.yaml",
+    "BENCHMARKS.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "DCO.txt",
+    "Dockerfile",
+    "LICENSE",
+    "LICENSE-APACHE",
+    "LICENSE-MIT",
+    "Makefile",
+    "NOTICE",
+    "README.md",
+    "SECURITY.md",
+    "benches/",
+    "complexity-baseline.json",
+    "conftest.py",
+    "docs/",
+    "examples/",
+    "fuzz/",
+    "scripts/",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
