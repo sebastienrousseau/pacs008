@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.17] - 2026-12-06
+
+### Changed
+
+- The shared suite conformance file is split by theme into
+  `tests/test_suite_conformance.py` (versioning, the coverage gate, the
+  Python floor) and `tests/test_suite_conformance_tooling.py` (shipped
+  files, toolchain, CI), each within the 500-line file ceiling and each
+  with its own canonical stamp. Every assertion is unchanged;
+  `_dev_spec` is split into helpers to bring it under the complexity
+  ceilings, and a new check fails if either file goes missing.
+- The copy also catches up with the canonical one: the release-workflow
+  check accepts a published GitHub release as well as a tag push.
+
+### Security
+
+- `.github/requirements/poetry.in` floors `filelock >= 4.3.0`, and
+  `poetry.txt` and `audit.txt` lock 4.3.3 (they pinned 4.2.4), so none
+  of the 30 filelock advisories published on 2026-12-04
+  (GHSA-jcf5-mpj4-xfg8 and 29 others, all fixed in 4.3.0) can resolve.
+  Only filelock moved.
+
 ## [0.0.16] - 2026-10-27
 
 Python 3.11 floor, fixes and audit-toolchain release. Python 3.10 is
