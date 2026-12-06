@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "pacs008"
-version = "0.0.16"
+version = "0.0.17"
 description = "Generate, validate, parse and audit ISO 20022 pacs.008 (FI-to-FI Customer Credit Transfer) messages with scheme-aware rules for CBPR+, HVPS+, Fedwire, CHAPS, T2 RTGS and SCT Inst."
 authors = ["Sebastien Rousseau <contact@sebastienrousseau.com>"]
 license = "Apache-2.0 OR MIT"
@@ -123,7 +123,7 @@ build-backend = "poetry.core.masonry.api"
 # canonical copy shared across the suite, and checksummed by its own
 # test. The suite uses three different line lengths.
 [tool.black]
-extend-exclude = "tests/test_suite_conformance\\.py"
+extend-exclude = "tests/test_suite_conformance.*\\.py"
 line-length = 79
 target-version = ['py311']
 
@@ -186,7 +186,7 @@ ignore = ["E501"]
 # copy (black excludes it above for the same reason) and keeps a tomli
 # fallback for the suite's 3.10 floor; with this repository on 3.11 that
 # branch is dead, and the fix belongs in the canonical copy, not here.
-"tests/test_suite_conformance.py" = ["UP036"]
+"tests/test_suite_conformance*.py" = ["UP036"]
 
 [tool.ruff.format]
 quote-style = "double"
