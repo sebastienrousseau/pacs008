@@ -19,7 +19,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The copy also catches up with the canonical one: the release-workflow
   check accepts a published GitHub release as well as a tag push.
 
-
 ## [0.0.16] - 2026-10-27
 
 Python 3.11 floor, fixes and audit-toolchain release. Python 3.10 is
