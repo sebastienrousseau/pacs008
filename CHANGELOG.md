@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ceilings, and a new check fails if either file goes missing.
 - The copy also catches up with the canonical one: the release-workflow
   check accepts a published GitHub release as well as a tag push.
+- Dependency updates folded from Dependabot (#70, #72 to #79):
+  pyarrow 26.0.1 (range widened to `<27`), fastapi 0.165.2 (starlette
+  1.10.0), and in the dev and docs groups isort 9.0.2 (range `<10`),
+  pytest 9.2.0, pytest-benchmark 5.3.1, ruff 0.17.6, types-setuptools
+  84.2.0, myst-parser 4.0.1 (range `<5`, docutils 0.21.2) and
+  pydata-sphinx-theme 0.17.1 (range `<0.18`). No package enters or
+  leaves `poetry.lock`.
 
 ### Security
 
