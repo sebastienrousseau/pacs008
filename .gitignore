@@ -39,3 +39,7 @@ pacs008/tmp/
 
 # mutmut 3 working tree (make mutation)
 mutants/
+
+# Sphinx output and wrangler state (docs.pacs008.com Worker)
+docs/_build/
+.wrangler/

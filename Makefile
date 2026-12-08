@@ -48,7 +48,7 @@ clean: ## Remove build artifacts and caches
 	find . -type f -name '*.pyc' -delete 2>/dev/null || true
 
 docs: ## Build Sphinx documentation
-	$(POETRY) run sphinx-build -b html docs/ docs/_build/html
+	$(POETRY) run sphinx-build -b html -d docs/_build/doctrees docs/ docs/_build/html
 
 docker: ## Build Docker image
 	docker build -t pacs008:latest .

@@ -18,10 +18,16 @@ extensions = [
 ]
 
 templates_path = ["_templates"]
-exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
+# WEBSITE-RUNBOOK.md is the hosting runbook for docs.pacs008.com, kept
+# beside the sources but not published as a page.
+exclude_patterns = ["_build", "_extra", "Thumbs.db", ".DS_Store", "WEBSITE-RUNBOOK.md"]
 
 html_theme = "pydata_sphinx_theme"
 html_static_path = ["_static"]
+# Copied verbatim to the site root: the 404 page the Worker serves for any
+# missing path, robots.txt and the RFC 9116 security.txt (also under
+# .well-known/).
+html_extra_path = ["_extra"]
 
 html_theme_options = {
     "github_url": "https://github.com/sebastienrousseau/pacs008",

@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Builds the Sphinx documentation and deploys docs/_build/html to
+# Cloudflare (Workers static assets). It replaces the GitHub Pages
+# deploy that served docs.pacs008.com.
+# - pull request: build the docs, then validate the Worker config with a
+#   dry run, no credentials.
+# - push to a feat/** branch (or a manual run off main): deploy a
+#   preview to workers.dev only.
+# - push to main: deploy production, serving docs.pacs008.com.
+name: Deploy Cloudflare
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: "4.168.0"
+
+jobs:
+  docs:
+    name: Build Sphinx docs and deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry (hash-pinned)
+        run: pip install --require-hashes -r .github/requirements/poetry.txt
+
+      - name: Install docs dependencies
+        run: poetry install --no-interaction --with docs --extras otel
+
+      - name: Build Sphinx
+        run: poetry run sphinx-build -b html -d docs/_build/doctrees docs/ docs/_build/html
+
+      - name: Dry run (preview and production)
+        if: github.event_name == 'pull_request'
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=""
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=production
+
+      - name: Deploy preview (workers.dev)
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: deploy --env=""
+
+      - name: Deploy production
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: deploy --env=production
