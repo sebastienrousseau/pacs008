@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.18] - 2026-12-08
+
+### Changed
+
+- docs.pacs008.com moves from GitHub Pages to Cloudflare Workers static
+  assets. `wrangler.jsonc` defines a preview Worker
+  (`pacs008-docs-preview`, workers.dev) and the production Worker
+  (`pacs008-docs`, route `docs.pacs008.com/*`); missing paths return the
+  new root `404.html` with status 404 (`worker/notFound.js`).
+  `.github/workflows/deploy-cloudflare.yml` builds the Sphinx docs on
+  every pull request and push, dry-runs both Worker configs on pull
+  requests, deploys the preview from `feat/**` and production from
+  `main`. It replaces `.github/workflows/docs.yml` and its Pages deploy.
+- `docs/_extra/` adds the 404 page, `robots.txt` and an RFC 9116
+  `security.txt` (root and `.well-known/`) to the published docs.
+  `docs/WEBSITE-RUNBOOK.md` records the hosting checks and is excluded
+  from the Sphinx build.
+- Dependency updates folded from Dependabot (#81, #86 to #91, #93 to
+  #95): cryptography 51.0.1 (range widened to `<52`), httpx 0.29.0, and
+  in the dev and docs groups diff-cover 12.0.0 (range `<13`), flake8
+  7.5.0 (pyflakes 4.1.0), hypothesis 6.170.33, packaging 26.4, pylint
+  4.1.5, sphinx-design 0.8.0 (range `<0.9`) and types-jsonschema
+  4.26.0.20261006; the CodeQL actions move to 4.39.5 and
+  ossf/scorecard-action to 2.6.0. No package enters or leaves
+  `poetry.lock`.
+
 ## [0.0.17] - 2026-12-06
 
 ### Changed
