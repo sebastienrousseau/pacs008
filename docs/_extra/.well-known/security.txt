@@ -1,0 +1,7 @@
+# RFC 9116 Coordinated Vulnerability Disclosure Metadata
+Contact: https://github.com/sebastienrousseau/pacs008/security/advisories/new
+Contact: mailto:contact@sebastienrousseau.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://docs.pacs008.com/.well-known/security.txt
+Policy: https://github.com/sebastienrousseau/pacs008/security/policy
