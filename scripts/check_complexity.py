@@ -125,8 +125,8 @@ def measure() -> Report:
     return report
 
 
-def compare(current: Report, baseline: Report) -> list[str]:
-    """Return every way ``current`` breaks the ratchet on ``baseline``."""
+def _regressions(current: Report, baseline: Report) -> list[str]:
+    """Return every new or worsened offender in ``current``."""
     problems: list[str] = []
     for key, metrics in current.items():
         allowed = baseline.get(key, {})
@@ -137,16 +137,27 @@ def compare(current: Report, baseline: Report) -> list[str]:
                 problems.append(
                     f"{key}: {metric} rose from {allowed[metric]} to {value}"
                 )
+    return problems
+
+
+def _improvements(current: Report, baseline: Report) -> list[str]:
+    """Return every baselined entry that improved or went away."""
+    problems: list[str] = []
     for key, metrics in baseline.items():
         for metric, value in metrics.items():
             now = current.get(key, {}).get(metric)
             if now is None or now < value:
+                label = now if now is not None else "within the ceiling"
                 problems.append(
-                    f"{key}: {metric} improved from {value} to "
-                    f"{now if now is not None else 'within the ceiling'}; "
+                    f"{key}: {metric} improved from {value} to {label}; "
                     f"run with --update to shrink the baseline"
                 )
     return problems
+
+
+def compare(current: Report, baseline: Report) -> list[str]:
+    """Return every way ``current`` breaks the ratchet on ``baseline``."""
+    return _regressions(current, baseline) + _improvements(current, baseline)
 
 
 def main(argv: list[str] | None = None) -> int:

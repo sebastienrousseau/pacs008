@@ -69,7 +69,7 @@
     "lines": 77
   },
   "pacs008/observability/redaction.py::_redact_pii_from_dict": {
-    "cognitive": 24,
+    "cognitive": 20,
     "cyclomatic": 15
   },
   "pacs008/profiles/base.py::SchemeProfile.validate_business_rules": {
@@ -81,15 +81,13 @@
     "file_lines": 1037
   },
   "pacs008/standards/address.py::_from_unstructured_gb": {
-    "cognitive": 20,
     "cyclomatic": 11
   },
   "pacs008/standards/address.py::_from_unstructured_jp": {
-    "cognitive": 20,
     "cyclomatic": 11
   },
   "pacs008/standards/address.py::_from_unstructured_us": {
-    "cognitive": 32,
+    "cognitive": 21,
     "cyclomatic": 16
   },
   "pacs008/standards/bah.py::wrap_in_bah": {
@@ -135,7 +133,7 @@
     "cyclomatic": 12
   },
   "scripts/regression_matrix.py::main": {
-    "cognitive": 36,
+    "cognitive": 29,
     "cyclomatic": 15,
     "lines": 80
   }
