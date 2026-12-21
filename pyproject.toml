@@ -73,7 +73,7 @@ sphinx-autodoc-typehints = ">=1,<4"
 pip-licenses = ">=4,<6"
 twine = ">=6.2,<8.0"
 types-jsonschema = "^4.26.0.20260109"
-pandas = "^2.3.3"
+pandas = ">=2.3.3,<4.0.0"
 interrogate = "^1.7.0"
 # Advisory floors on transitive dependencies (via requests, twine and
 # sphinx): no affected version may resolve.
