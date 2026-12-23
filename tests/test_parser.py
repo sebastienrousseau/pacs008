@@ -176,12 +176,13 @@ class TestFailures:
     def test_envelope_name_legal_only_in_its_declared_encoding_raises_parse_error(
         self,
     ):
-        # Expat's ISO-8859-1 decoder accepts U+00BA in an element name; the
-        # UTF-8 re-serialisation the BAH reader parses does not.
+        # Older Expat accepts U+00BA in an ISO-8859-1 element name and fails
+        # on UTF-8 re-serialisation ("malformed envelope"); newer Expat
+        # (Python 3.14.11+) rejects it directly ("malformed XML").
         x = _envelope_with_biz_msg_idr("BIZ-1", "ISO-8859-1").replace(
             "<Document ", "<Documen\u00bat "
         )
-        with pytest.raises(ParseError, match="malformed envelope"):
+        with pytest.raises(ParseError, match=r"malformed (envelope|XML)"):
             parse(x.encode("ISO-8859-1"))
 
 
