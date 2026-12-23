@@ -67,13 +67,14 @@ complexipy = { version = "==9.0.0", python = "<3.16" }
 mutmut = ">=3.10.0,<4.0"
 hypothesis = "^6.0.0"
 memory-profiler = ">=0.60,<0.62"
-sphinx = ">=7,<9"
-sphinx-rtd-theme = ">=1,<4"
-sphinx-autodoc-typehints = ">=1,<4"
+# CVE-2026-144963 and CVE-2026-144966 affect docutils < 0.23.1 (pulled in by
+# twine -> readme-renderer); Sphinx >= 9.2 supports docutils >= 0.23.1 and
+# requires Python >= 3.13, so Sphinx lives in the optional docs group below.
+docutils = ">=0.23.1"
 pip-licenses = ">=4,<6"
 twine = ">=6.2,<8.0"
 types-jsonschema = "^4.26.0.20260109"
-pandas = "^2.3.3"
+pandas = ">=2.3.3,<4.0.0"
 interrogate = "^1.7.0"
 # Advisory floors on transitive dependencies (via requests, twine and
 # sphinx): no affected version may resolve.
@@ -84,19 +85,18 @@ urllib3 = ">=2.8.0"
 optional = true
 
 [tool.poetry.group.docs.dependencies]
-sphinx = ">=7,<9"
-pydata-sphinx-theme = {version = ">=0.15,<0.18", python = ">=3.11.5"}
-sphinx-autodoc-typehints = ">=1,<4"
-sphinx-design = ">=0.6,<0.9"
-myst-parser = ">=2,<6"
+sphinx = {version = ">=9.2,<10", python = ">=3.13"}
+docutils = {version = ">=0.23.1", python = ">=3.13"}
+pydata-sphinx-theme = {version = ">=0.15,<0.18", python = ">=3.13"}
+sphinx-autodoc-typehints = {version = ">=1,<4", python = ">=3.13"}
+sphinx-design = {version = ">=0.6,<0.9", python = ">=3.13"}
+myst-parser = {version = ">=2,<6", python = ">=3.13"}
 # Advisory floor on a transitive dependency (via beautifulsoup4 under
 # pydata-sphinx-theme): no affected version may resolve.
 # GHSA-gjv8-xp57-g29c, GHSA-j934-xhv5-fg8f: soupsieve < 2.9.0.
 # GHSA-6655-6qjp-jx7x, GHSA-7g44-g9rc-x53w: soupsieve < 3.0.2.
 # GHSA-mmhr-3c5m-f64f: soupsieve < 4.0.0.
-# Every fixed release needs Python >= 3.11.5, so the theme and the floor
-# are gated on it in this optional group; the package keeps ^3.11.
-soupsieve = {version = ">=4.1.1", python = ">=3.11.5"}
+soupsieve = {version = ">=4.1.1", python = ">=3.13"}
 
 [tool.poetry.extras]
 # Optional OpenTelemetry tracing. `pip install pacs008[otel]` activates
