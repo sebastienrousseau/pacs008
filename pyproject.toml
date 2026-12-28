@@ -87,7 +87,7 @@ optional = true
 [tool.poetry.group.docs.dependencies]
 sphinx = {version = ">=9.2,<10", python = ">=3.13"}
 docutils = {version = ">=0.23.1", python = ">=3.13"}
-pydata-sphinx-theme = {version = ">=0.15,<0.18", python = ">=3.13"}
+pydata-sphinx-theme = {version = ">=0.15,<0.26", python = ">=3.13"}
 sphinx-autodoc-typehints = {version = ">=1,<4", python = ">=3.13"}
 sphinx-design = {version = ">=0.6,<0.9", python = ">=3.13"}
 myst-parser = {version = ">=2,<6", python = ">=3.13"}
