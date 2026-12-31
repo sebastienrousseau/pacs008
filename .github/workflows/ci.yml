@@ -166,6 +166,14 @@ jobs:
       - name: Manual pages
         run: make man-check
 
+      # The wheel carries the page as well: pip and uv unpack it below the
+      # prefix. Built as the release builds it.
+      - name: Manual pages in the wheel
+        run: |
+          make wheel-man
+          poetry build --format wheel --output build/wheel
+          make wheel-check DIST=build/wheel
+
       - name: Doc coverage (interrogate)
         run: poetry run interrogate pacs008/
 

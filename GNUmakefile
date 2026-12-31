@@ -23,7 +23,7 @@ BUILD   ?= build
 ENTRIES  := $(shell sed -n '/^\[tool\.poetry\.scripts\]/,/^$$/s/^\([a-z0-9-]*\) = "\(.*\)"/\1=\2/p' pyproject.toml)
 PROGRAMS := $(foreach entry,$(ENTRIES),$(firstword $(subst =, ,$(entry))))
 
-.PHONY: all install uninstall man-check
+.PHONY: all install uninstall man-check wheel-man wheel-check
 
 all: man ## Build the manual pages
 
@@ -50,4 +50,25 @@ man-check: ## Fail when an installed program has no manual page, or man complain
 		said=$$(man --warnings -E UTF-8 -l -Tutf8 -Z $$page 2>&1 >/dev/null) || true; \
 		test -z "$$said" || { echo "$$page: $$said"; exit 1; }; \
 		echo "ok $$page"; \
+	done
+
+# poetry-core packs whatever pyproject.toml includes. In a wheel, what stands
+# under <name>-<version>.data/data is unpacked below the prefix (that is the
+# wheel format), so the pages arrive in share/man/man1. `poetry build` alone
+# makes a wheel without them: run `make wheel-man` first.
+DIST       ?= dist
+WHEEL_NAME := pacs008
+WHEEL_VER  := $(shell sed -n 's/^version = "\([0-9.]*\)"$$/\1/p' pyproject.toml)
+WHEEL_MAN  := $(WHEEL_NAME)-$(WHEEL_VER).data/data/share/man/man1
+
+wheel-man: man ## Put the manual pages where the build packs them into the wheel
+	rm -rf $(WHEEL_NAME)-*.data
+	$(INSTALL) -d $(WHEEL_MAN)
+	$(INSTALL) -m 644 $(foreach p,$(PROGRAMS),$(BUILD)/man/$(p).1) $(WHEEL_MAN)
+
+wheel-check: ## Fail when the wheel in DIST lacks the page of a program
+	@set -e; for program in $(PROGRAMS); do \
+		$(MAN_PYTHON) -m zipfile -l $(DIST)/$(WHEEL_NAME)-$(WHEEL_VER)-*.whl \
+			| grep -F "$(WHEEL_MAN)/$$program.1 " \
+			|| { echo "no manual page in the wheel: $$program"; exit 1; }; \
 	done

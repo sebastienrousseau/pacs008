@@ -48,7 +48,7 @@ man: ## Generate the manual pages in build/man from the CLI definition
 	$(MAN_PYTHON) scripts/gen_cli_docs.py --out-dir $(or $(BUILD),build)
 
 clean: ## Remove build artifacts and caches
-	rm -rf build/ dist/ *.egg-info .eggs/
+	rm -rf build/ dist/ pacs008-*.data/ *.egg-info .eggs/
 	rm -rf .pytest_cache/ .mypy_cache/ .ruff_cache/ htmlcov/
 	rm -rf coverage.xml .coverage
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

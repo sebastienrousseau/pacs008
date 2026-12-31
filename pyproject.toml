@@ -11,6 +11,8 @@ packages = [
     { include = "pacs008" },
 ]
 include = [
+    # The manual pages, put there by `make wheel-man`; see GNUmakefile.
+    { path = "*.data/data/share/man/man1/*.1", format = ["sdist", "wheel"] },
     "pacs008/py.typed",
     "pacs008/schemas/*",
     "pacs008/templates/*",
