@@ -48,7 +48,7 @@ from pacs008.logging_schema import (
     log_event,
     log_validation_event,
 )
-from pacs008.xml.validate_via_xsd import validate_via_xsd
+from pacs008.xml.validate_via_xsd import _get_cached_schema
 
 console = Console()
 
@@ -112,7 +112,12 @@ def _validate_schema(
     xsd_schema_file_path: str,
     xml_message_type: str,
 ) -> None:
-    """Validate XML template against XSD schema.
+    """Validate that the XSD schema file is a well-formed ISO 20022 schema.
+
+    Unlike a fully rendered message, the Jinja2 template carries conditional
+    blocks and choice branches, so it is validated against the schema only
+    after rendering (in ``process_files``). Here we confirm the schema itself
+    loads cleanly, surfacing malformed or mismatched XSD files early.
 
     Args:
         logger: Logger instance for event recording.
@@ -121,23 +126,22 @@ def _validate_schema(
         xml_message_type: ISO 20022 message type.
 
     Raises:
-        SystemExit: If validation fails (exit code 1).
+        SystemExit: If the schema cannot be loaded (exit code 1).
     """
-    console.print(
-        "[cyan]→ Validating XML template against XSD schema...[/cyan]"
-    )
+    console.print("[cyan]→ Loading XSD schema...[/cyan]")
     try:
-        validate_via_xsd(xml_template_file_path, xsd_schema_file_path)
+        # The full path: the cache must not mix up two folders
+        _get_cached_schema(os.path.abspath(xsd_schema_file_path))
         log_validation_event(
             logger, "xsd_schema", True, message_type=xml_message_type
         )
-        console.print("[bold green]✓ Schema validation passed[/bold green]")
+        console.print("[bold green]✓ Schema loaded successfully[/bold green]")
     except Exception as e:
         log_validation_event(
             logger, "xsd_schema", False, e, message_type=xml_message_type
         )
         console.print(
-            f"[bold red]✗ Schema validation failed:[/bold red] {e}",
+            f"[bold red]✗ Schema could not be loaded:[/bold red] {e}",
             style="red",
         )
         console.print(
@@ -449,7 +453,7 @@ def main(
         )
         sys.exit(2)
 
-    # Step 7: Validate XML template against XSD schema
+    # Step 7: Confirm the XSD schema loads cleanly
     _validate_schema(
         logger, xml_template_file_path, xsd_schema_file_path, xml_message_type
     )

@@ -65,19 +65,14 @@ class TestValidateSchema:
         tpl = str(TEMPLATES_DIR / version / "template.xml")
         xsd = str(TEMPLATES_DIR / version / f"{version}.xsd")
         logger = _configure_logging(False)
-        # Template has Jinja2 vars so XSD validation will fail
-        try:
-            _validate_schema(logger, tpl, xsd, version)
-        except SystemExit:
-            pass  # Expected since Jinja2 template != valid XML
+        assert _validate_schema(logger, tpl, xsd, version) is None
 
     def test_invalid_schema_exits(self, csv_file):
         from unittest.mock import patch
 
         logger = _configure_logging(False)
-        # Mock validate_via_xsd to raise an exception
         with patch(
-            "pacs008.cli.cli.validate_via_xsd",
+            "pacs008.cli.cli._get_cached_schema",
             side_effect=Exception("XSD validation failed"),
         ):
             with pytest.raises(SystemExit) as exc_info:

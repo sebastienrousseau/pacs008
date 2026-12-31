@@ -142,6 +142,24 @@ def test_an_output_folder_opens_no_other_folder_for_reading(
     assert list((project / "out").iterdir()) == []
 
 
+def test_a_template_that_works_is_not_reported_as_invalid(
+    project: Path,
+) -> None:
+    result = run("out")
+    assert result.exit_code == 0, result.output
+    assert "Error validating" not in result.output
+
+
+def test_a_broken_schema_stops_the_command_before_it_writes(
+    project: Path,
+) -> None:
+    (project / "schema.xsd").write_text("<not closed", encoding="utf-8")
+    result = run("out")
+    assert result.exit_code == 1
+    assert "Schema could not be loaded" in " ".join(result.output.split())
+    assert list((project / "out").iterdir()) == []
+
+
 @pytest.mark.parametrize("bad", ["template", "schema"])
 def test_the_generator_refuses_a_path_that_climbs_out(
     project: Path, bad: str
