@@ -79,7 +79,7 @@ jobs:
 
       - name: Upload coverage
         if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: coverage.xml
           fail_ci_if_error: false
@@ -160,6 +160,11 @@ jobs:
 
       - name: Mypy
         run: poetry run mypy pacs008/
+
+      # Installs into an empty folder; fails when a program has no manual
+      # page there or man says anything about it.
+      - name: Manual pages
+        run: make man-check
 
       - name: Doc coverage (interrogate)
         run: poetry run interrogate pacs008/

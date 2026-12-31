@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "pacs008"
-version = "0.0.18"
+version = "0.0.19"
 description = "Generate, validate, parse and audit ISO 20022 pacs.008 (FI-to-FI Customer Credit Transfer) messages with scheme-aware rules for CBPR+, HVPS+, Fedwire, CHAPS, T2 RTGS and SCT Inst."
 authors = ["Sebastien Rousseau <contact@sebastienrousseau.com>"]
 license = "Apache-2.0 OR MIT"
@@ -36,7 +36,8 @@ jsonschema = "^4.17"
 fastapi = ">=0.95,<1.0"
 uvicorn = {version = ">=0.20,<1.0", extras = ["standard"]}
 httpx = ">=0.23,<1.0"
-pyarrow = ">=18.0.0,<27.0.0"
+# GHSA-9v8h-qqgm-4m35 (critical), fixed in 26.0.1.
+pyarrow = ">=26.0.1,<28.0.0"
 # Advisory floor on a transitive dependency (via httpx and requests): no
 # affected version may resolve for anyone installing pacs008.
 # GHSA-6q48-6c7w-9gw2: certifi < 2026.10.19 trusts a distrusted root.
@@ -87,7 +88,7 @@ optional = true
 [tool.poetry.group.docs.dependencies]
 sphinx = {version = ">=9.2,<10", python = ">=3.13"}
 docutils = {version = ">=0.23.1", python = ">=3.13"}
-pydata-sphinx-theme = {version = ">=0.15,<0.18", python = ">=3.13"}
+pydata-sphinx-theme = {version = ">=0.15,<0.26", python = ">=3.13"}
 sphinx-autodoc-typehints = {version = ">=1,<4", python = ">=3.13"}
 sphinx-design = {version = ">=0.6,<0.9", python = ">=3.13"}
 myst-parser = {version = ">=2,<6", python = ">=3.13"}

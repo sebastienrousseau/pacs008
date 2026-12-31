@@ -78,6 +78,10 @@
 pip install pacs008
 ```
 
+From a checkout, `make man` builds the manual page, and
+`make PREFIX=$HOME/.local install` installs it with a launcher, so that
+`man pacs008` works without a network.
+
 The default install pulls in everything needed to generate and validate
 pacs.008 messages from CSV / JSON / JSONL / SQLite / Parquet sources,
 serve the FastAPI REST API, and run the CLI.
