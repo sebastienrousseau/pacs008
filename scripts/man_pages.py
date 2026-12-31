@@ -39,11 +39,11 @@ PAGES = (
             "pacs008 reads payments from a CSV, SQLite, JSON, JSON Lines or "
             "Parquet file, fills an XML template with them, and checks the "
             "result against the official schema. It writes the result beside "
-            "the template, with the message type as its name: "
+            "the template, or into the folder of --output-dir, with the "
+            "message type as its name: "
             "pacs.008.001.08.xml.",
             "The template and the data file must be in the current folder or "
-            "below it. With --output-dir, the command works in that folder "
-            "instead: give full paths to files inside it.",
+            "below it, or in the folder for temporary files.",
             "The Python package has a template and a schema for each message "
             "type, in its folder templates. The command uses no network.",
         ),

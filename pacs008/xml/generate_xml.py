@@ -361,11 +361,6 @@ def _prepare_xml_data_pacs009(data: list[dict[str, Any]]) -> dict[str, Any]:
     return hdr
 
 
-def _prepare_xml_data_pacs010(data: list[dict[str, Any]]) -> dict[str, Any]:
-    """Prepare XML data for pacs.010.001.05 (Financial Institution Direct Debit)."""
-    return _prepare_xml_data_pacs009(data)
-
-
 def _prepare_xml_data_pacs028(data: list[dict[str, Any]]) -> dict[str, Any]:
     """Prepare XML data for pacs.028.001.05 (FI-to-FI Payment Status Request)."""
     first = data[0]
@@ -391,6 +386,30 @@ def _prepare_xml_data_pacs028(data: list[dict[str, Any]]) -> dict[str, Any]:
     return result
 
 
+_XML_DATA_PREPARERS = {
+    "pacs.002.001.12": _prepare_xml_data_pacs002,
+    "pacs.003.001.09": _prepare_xml_data_pacs003,
+    "pacs.004.001.11": _prepare_xml_data_pacs004,
+    "pacs.007.001.11": _prepare_xml_data_pacs007,
+    "pacs.008.001.01": _prepare_xml_data_v01,
+    "pacs.008.001.02": _prepare_xml_data_v02_to_v04,
+    "pacs.008.001.03": _prepare_xml_data_v02_to_v04,
+    "pacs.008.001.04": _prepare_xml_data_v02_to_v04,
+    "pacs.008.001.05": _prepare_xml_data_v05_to_v06,
+    "pacs.008.001.06": _prepare_xml_data_v05_to_v06,
+    "pacs.008.001.07": _prepare_xml_data_v07,
+    "pacs.008.001.08": _prepare_xml_data_v08_to_v09,
+    "pacs.008.001.09": _prepare_xml_data_v08_to_v09,
+    "pacs.008.001.10": _prepare_xml_data_v10_to_v12,
+    "pacs.008.001.11": _prepare_xml_data_v10_to_v12,
+    "pacs.008.001.12": _prepare_xml_data_v10_to_v12,
+    "pacs.008.001.13": _prepare_xml_data_v13,
+    "pacs.009.001.10": _prepare_xml_data_pacs009,
+    "pacs.010.001.05": _prepare_xml_data_pacs009,
+    "pacs.028.001.05": _prepare_xml_data_pacs028,
+}
+
+
 def generate_xml_string(
     data: list[dict[str, Any]],
     payment_initiation_message_type: str,
@@ -398,44 +417,17 @@ def generate_xml_string(
     xsd_schema_path: str,
 ) -> str:
     """Generate ISO 20022 pacs XML content as a string."""
-    xml_data_preparers = {
-        "pacs.002.001.12": _prepare_xml_data_pacs002,
-        "pacs.003.001.09": _prepare_xml_data_pacs003,
-        "pacs.004.001.11": _prepare_xml_data_pacs004,
-        "pacs.007.001.11": _prepare_xml_data_pacs007,
-        "pacs.008.001.01": _prepare_xml_data_v01,
-        "pacs.008.001.02": _prepare_xml_data_v02_to_v04,
-        "pacs.008.001.03": _prepare_xml_data_v02_to_v04,
-        "pacs.008.001.04": _prepare_xml_data_v02_to_v04,
-        "pacs.008.001.05": _prepare_xml_data_v05_to_v06,
-        "pacs.008.001.06": _prepare_xml_data_v05_to_v06,
-        "pacs.008.001.07": _prepare_xml_data_v07,
-        "pacs.008.001.08": _prepare_xml_data_v08_to_v09,
-        "pacs.008.001.09": _prepare_xml_data_v08_to_v09,
-        "pacs.008.001.10": _prepare_xml_data_v10_to_v12,
-        "pacs.008.001.11": _prepare_xml_data_v10_to_v12,
-        "pacs.008.001.12": _prepare_xml_data_v10_to_v12,
-        "pacs.008.001.13": _prepare_xml_data_v13,
-        "pacs.009.001.10": _prepare_xml_data_pacs009,
-        "pacs.010.001.05": _prepare_xml_data_pacs010,
-        "pacs.028.001.05": _prepare_xml_data_pacs028,
-    }
-
     try:
         xml_template_path = validate_path(xml_template_path)
-    except (
-        Exception
-    ) as e:  # pragma: no cover  defensive — callers pre-validate paths
+    except Exception as e:
         raise ValueError(f"Invalid template path: {e}") from e
 
     try:
         xsd_schema_path = validate_path(xsd_schema_path)
-    except (
-        Exception
-    ) as e:  # pragma: no cover  defensive — callers pre-validate paths
+    except Exception as e:
         raise ValueError(f"Invalid schema path: {e}") from e
 
-    if payment_initiation_message_type not in xml_data_preparers:
+    if payment_initiation_message_type not in _XML_DATA_PREPARERS:
         raise ValueError(
             f"Invalid XML message type: {payment_initiation_message_type}"
         )
@@ -443,21 +435,14 @@ def generate_xml_string(
     if not data:
         raise ValueError("No data to process - data list is empty")
 
-    preparer = xml_data_preparers[payment_initiation_message_type]
-    xml_data = preparer(data)
+    xml_data = _XML_DATA_PREPARERS[payment_initiation_message_type](data)
 
-    template_dir = os.path.dirname(xml_template_path)
-    template_file = os.path.basename(xml_template_path)
-    loader_path = template_dir if template_dir else "."
-
-    env = _get_jinja_environment(loader_path)
-    template = env.get_template(template_file)
+    env = _get_jinja_environment(os.path.dirname(xml_template_path))
+    template = env.get_template(os.path.basename(xml_template_path))
 
     xml_content = template.render(**xml_data)
 
-    is_valid = validate_xml_string_via_xsd(xml_content, xsd_schema_path)
-
-    if not is_valid:
+    if not validate_xml_string_via_xsd(xml_content, xsd_schema_path):
         raise RuntimeError(
             f"Generated XML failed validation against {xsd_schema_path}"
         )
@@ -470,8 +455,13 @@ def generate_xml(
     payment_initiation_message_type: str,
     xml_file_path: str,
     xsd_file_path: str,
+    output_dir: str | None = None,
 ) -> None:
-    """Generates an ISO 20022 pacs XML file from input data."""
+    """Generates an ISO 20022 pacs XML file from input data.
+
+    The file is written beside the template, within the working directory.
+    With ``output_dir``, it is written into that folder, and nowhere else.
+    """
     xml_content = generate_xml_string(
         data, payment_initiation_message_type, xml_file_path, xsd_file_path
     )
@@ -480,19 +470,25 @@ def generate_xml(
         xml_file_path, payment_initiation_message_type
     )
 
+    allowed_dir = os.path.realpath(output_dir or os.getcwd())
+    if output_dir:
+        updated_xml_file_path = os.path.join(
+            allowed_dir, os.path.basename(updated_xml_file_path)
+        )
+
     try:
-        safe_xml_path = validate_path(updated_xml_file_path)
-    except (
-        Exception
-    ) as e:  # pragma: no cover  defensive — callers pre-validate paths
+        safe_xml_path = validate_path(
+            updated_xml_file_path,
+            base_dir=allowed_dir if output_dir else None,
+        )
+    except Exception as e:
         raise ValueError(f"Path validation failed: {e}") from e
 
-    cwd_prefix = str(os.path.realpath(os.getcwd()))
-    if not safe_xml_path.startswith(
-        cwd_prefix + os.sep
-    ):  # pragma: no cover  defence-in-depth CWE-22 barrier
+    # CWE-22 barrier: the same variable for the guard and for open()
+    if not safe_xml_path.startswith(allowed_dir + os.sep):
         raise ValueError(
-            f"Output path outside working directory: {safe_xml_path}"
+            f"Output path outside {'output' if output_dir else 'working'} "
+            f"directory: {safe_xml_path}"
         )
 
     with open(safe_xml_path, "w", encoding="utf-8") as xml_file:

@@ -211,6 +211,22 @@ def _working_directory(path: str) -> Iterator[None]:
         os.chdir(original)
 
 
+def _input_directory(inputs: tuple[str, ...], output_dir: str | None) -> str:
+    """Return the folder that the input files may be read from.
+
+    That is the current folder: a relative path starts there, and the path
+    check refuses files outside it. When the output folder itself holds
+    every input, given by full path, the output folder takes its place.
+    """
+    if output_dir and all(
+        os.path.isabs(path)
+        and os.path.realpath(path).startswith(output_dir + os.sep)
+        for path in inputs
+    ):
+        return output_dir
+    return os.getcwd()
+
+
 def _generate_xml_files(
     _logger: logging.Logger,
     xml_message_type: str,
@@ -238,26 +254,15 @@ def _generate_xml_files(
     console.print("[cyan]→ Generating XML payment files...[/cyan]")
 
     try:
-        if output_dir:
-            with _working_directory(output_dir):
-                process_files(
-                    xml_message_type,
-                    xml_template_file_path,
-                    xsd_schema_file_path,
-                    data_file_path,
-                )
-        else:
-            process_files(
-                xml_message_type,
-                xml_template_file_path,
-                xsd_schema_file_path,
-                data_file_path,
-            )
+        inputs = (xml_template_file_path, xsd_schema_file_path, data_file_path)
+        target = os.path.realpath(output_dir) if output_dir else None
+        with _working_directory(_input_directory(inputs, target)):
+            process_files(xml_message_type, *inputs, output_dir=target)
 
         console.print(
             f"\n[bold green]✓ Success![/bold green] XML files generated successfully.\n"
             f"[cyan]Message Type:[/cyan] {xml_message_type}\n"
-            f"[cyan]Output Location:[/cyan] {output_dir or os.getcwd()}"
+            f"[cyan]Output Location:[/cyan] {output_dir or os.path.dirname(os.path.abspath(xml_template_file_path))}"
         )
     except Exception as e:
         console.print(
@@ -337,7 +342,7 @@ def _generate_xml_files(
     "--output-dir",
     "output_dir",
     type=click.Path(file_okay=False, writable=True),
-    help="Output directory for generated XML files (default: current directory)",
+    help="Output directory for generated XML files (default: beside the template)",
 )
 @click.option(
     "--dry-run",
