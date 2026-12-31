@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.20] - Unreleased
+
+### Added
+
+- The wheel and the source archive carry the manual page: `pip install` puts
+  `pacs008(1)` into `share/man/man1` below the prefix. `make wheel-man` stages
+  the page in the data folder of the wheel format, `pyproject.toml` includes
+  it, and `make wheel-check`, run in CI and before a release, fails when a
+  wheel has no page.
+- `process_files` and `generate_xml` take `output_dir`, the folder for the
+  generated file.
+
+### Fixed
+
+- `pacs008 -o DIR` failed in nearly every case: the command changed into DIR
+  before it read its input, so a relative template was looked for in DIR and
+  one given by full path was refused as outside the working directory. The
+  command now stays where it is, reads its input from there and writes only
+  into DIR. A link in DIR that leads elsewhere is refused.
+- Each run printed "Error validating XML" and then "Schema validation passed",
+  because the command checked the unfilled template against the schema. It now
+  checks that the schema loads, and stops when it does not; the filled message
+  is checked as before.
+- `--help`, the manual page and the README say where the file goes without
+  `-o`: beside the template.
+
 ## [0.0.19] - 2026-12-31
 
 ### Added
