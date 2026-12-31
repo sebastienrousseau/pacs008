@@ -557,7 +557,7 @@ pacs008 \
 | `-m / --template` | Path to the Jinja2 XML template. Required. |
 | `-s / --schema` | Path to the XSD schema for output validation. Required. |
 | `-d / --data` | Path to a CSV / JSON / JSONL / SQLite / Parquet file. Required. |
-| `-o / --output-dir` | Output directory (default: current working directory). |
+| `-o / --output-dir` | Folder for the generated file, relative or absolute; made when it is missing (default: beside the template). |
 | `--dry-run` (alias `--validate-only`) | Validate inputs without writing XML. |
 | `-v / --verbose` | Enable DEBUG-level logs. |
 | `-h / --help` | Full help text. |

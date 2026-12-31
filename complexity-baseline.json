@@ -30,9 +30,6 @@
   "pacs008/core/core.py::_validate_inputs": {
     "lines": 73
   },
-  "pacs008/core/core.py::process_files": {
-    "lines": 84
-  },
   "pacs008/core/splitter.py::split_for_scheme": {
     "lines": 71
   },
@@ -117,12 +114,6 @@
   },
   "pacs008/vop/match.py::validate_vop_results": {
     "lines": 65
-  },
-  "pacs008/xml/generate_xml.py": {
-    "file_lines": 502
-  },
-  "pacs008/xml/generate_xml.py::generate_xml_string": {
-    "lines": 72
   },
   "pacs008/xml/stream_writer.py::write_stream": {
     "cyclomatic": 12,

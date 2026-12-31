@@ -65,19 +65,14 @@ class TestValidateSchema:
         tpl = str(TEMPLATES_DIR / version / "template.xml")
         xsd = str(TEMPLATES_DIR / version / f"{version}.xsd")
         logger = _configure_logging(False)
-        # Template has Jinja2 vars so XSD validation will fail
-        try:
-            _validate_schema(logger, tpl, xsd, version)
-        except SystemExit:
-            pass  # Expected since Jinja2 template != valid XML
+        assert _validate_schema(logger, tpl, xsd, version) is None
 
     def test_invalid_schema_exits(self, csv_file):
         from unittest.mock import patch
 
         logger = _configure_logging(False)
-        # Mock validate_via_xsd to raise an exception
         with patch(
-            "pacs008.cli.cli.validate_via_xsd",
+            "pacs008.cli.cli._get_cached_schema",
             side_effect=Exception("XSD validation failed"),
         ):
             with pytest.raises(SystemExit) as exc_info:
@@ -171,12 +166,9 @@ class TestGenerateXmlFiles:
                 True,
             )
 
-    def test_generation_with_output_dir_exits_on_path_error(
+    def test_generation_writes_into_an_absolute_output_dir(
         self, csv_file, tmp_path, monkeypatch
     ):
-        # When output_dir is set, _working_directory changes CWD to output_dir.
-        # Template paths then fall outside the new CWD, triggering a SystemExit.
-        # This tests the error handling branch (lines 261-269).
         monkeypatch.chdir(Path(__file__).resolve().parent.parent)
         logger = _configure_logging(False)
         version = "pacs.008.001.01"
@@ -184,10 +176,10 @@ class TestGenerateXmlFiles:
         xsd = str(TEMPLATES_DIR / version / f"{version}.xsd")
         out_dir = str(tmp_path / "output")
         os.makedirs(out_dir, exist_ok=True)
-        with pytest.raises(SystemExit):
-            _generate_xml_files(
-                logger, version, tpl, xsd, csv_file, out_dir, False
-            )
+        _generate_xml_files(
+            logger, version, tpl, xsd, csv_file, out_dir, False
+        )
+        assert (tmp_path / "output" / f"{version}.xml").is_file()
 
 
 class TestLoadConfiguration:
@@ -221,7 +213,8 @@ class TestLoadConfiguration:
 
 
 class TestMainCli:
-    def test_generate_with_output_dir(self, csv_file, tmp_path):
+    def test_generate_with_output_dir(self, csv_file, tmp_path, monkeypatch):
+        monkeypatch.chdir(Path(__file__).resolve().parent.parent)
         version = "pacs.008.001.01"
         tpl = str(TEMPLATES_DIR / version / "template.xml")
         xsd = str(TEMPLATES_DIR / version / f"{version}.xsd")
@@ -242,8 +235,8 @@ class TestMainCli:
                 out_dir,
             ],
         )
-        # May succeed or fail depending on path validation
-        assert result.exit_code in (0, 1)
+        assert result.exit_code == 0, result.output
+        assert (tmp_path / "cli_output" / f"{version}.xml").is_file()
 
     def test_verbose_mode(self, csv_file):
         version = "pacs.008.001.01"

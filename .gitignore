@@ -43,3 +43,6 @@ mutants/
 # Sphinx output and wrangler state (docs.pacs008.com Worker)
 docs/_build/
 .wrangler/
+
+# Manual pages staged for the wheel (make wheel-man)
+/*.data/

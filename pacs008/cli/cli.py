@@ -48,7 +48,7 @@ from pacs008.logging_schema import (
     log_event,
     log_validation_event,
 )
-from pacs008.xml.validate_via_xsd import validate_via_xsd
+from pacs008.xml.validate_via_xsd import _get_cached_schema
 
 console = Console()
 
@@ -112,7 +112,12 @@ def _validate_schema(
     xsd_schema_file_path: str,
     xml_message_type: str,
 ) -> None:
-    """Validate XML template against XSD schema.
+    """Validate that the XSD schema file is a well-formed ISO 20022 schema.
+
+    Unlike a fully rendered message, the Jinja2 template carries conditional
+    blocks and choice branches, so it is validated against the schema only
+    after rendering (in ``process_files``). Here we confirm the schema itself
+    loads cleanly, surfacing malformed or mismatched XSD files early.
 
     Args:
         logger: Logger instance for event recording.
@@ -121,23 +126,22 @@ def _validate_schema(
         xml_message_type: ISO 20022 message type.
 
     Raises:
-        SystemExit: If validation fails (exit code 1).
+        SystemExit: If the schema cannot be loaded (exit code 1).
     """
-    console.print(
-        "[cyan]→ Validating XML template against XSD schema...[/cyan]"
-    )
+    console.print("[cyan]→ Loading XSD schema...[/cyan]")
     try:
-        validate_via_xsd(xml_template_file_path, xsd_schema_file_path)
+        # The full path: the cache must not mix up two folders
+        _get_cached_schema(os.path.abspath(xsd_schema_file_path))
         log_validation_event(
             logger, "xsd_schema", True, message_type=xml_message_type
         )
-        console.print("[bold green]✓ Schema validation passed[/bold green]")
+        console.print("[bold green]✓ Schema loaded successfully[/bold green]")
     except Exception as e:
         log_validation_event(
             logger, "xsd_schema", False, e, message_type=xml_message_type
         )
         console.print(
-            f"[bold red]✗ Schema validation failed:[/bold red] {e}",
+            f"[bold red]✗ Schema could not be loaded:[/bold red] {e}",
             style="red",
         )
         console.print(
@@ -211,6 +215,22 @@ def _working_directory(path: str) -> Iterator[None]:
         os.chdir(original)
 
 
+def _input_directory(inputs: tuple[str, ...], output_dir: str | None) -> str:
+    """Return the folder that the input files may be read from.
+
+    That is the current folder: a relative path starts there, and the path
+    check refuses files outside it. When the output folder itself holds
+    every input, given by full path, the output folder takes its place.
+    """
+    if output_dir and all(
+        os.path.isabs(path)
+        and os.path.realpath(path).startswith(output_dir + os.sep)
+        for path in inputs
+    ):
+        return output_dir
+    return os.getcwd()
+
+
 def _generate_xml_files(
     _logger: logging.Logger,
     xml_message_type: str,
@@ -238,26 +258,15 @@ def _generate_xml_files(
     console.print("[cyan]→ Generating XML payment files...[/cyan]")
 
     try:
-        if output_dir:
-            with _working_directory(output_dir):
-                process_files(
-                    xml_message_type,
-                    xml_template_file_path,
-                    xsd_schema_file_path,
-                    data_file_path,
-                )
-        else:
-            process_files(
-                xml_message_type,
-                xml_template_file_path,
-                xsd_schema_file_path,
-                data_file_path,
-            )
+        inputs = (xml_template_file_path, xsd_schema_file_path, data_file_path)
+        target = os.path.realpath(output_dir) if output_dir else None
+        with _working_directory(_input_directory(inputs, target)):
+            process_files(xml_message_type, *inputs, output_dir=target)
 
         console.print(
             f"\n[bold green]✓ Success![/bold green] XML files generated successfully.\n"
             f"[cyan]Message Type:[/cyan] {xml_message_type}\n"
-            f"[cyan]Output Location:[/cyan] {output_dir or os.getcwd()}"
+            f"[cyan]Output Location:[/cyan] {output_dir or os.path.dirname(os.path.abspath(xml_template_file_path))}"
         )
     except Exception as e:
         console.print(
@@ -337,7 +346,7 @@ def _generate_xml_files(
     "--output-dir",
     "output_dir",
     type=click.Path(file_okay=False, writable=True),
-    help="Output directory for generated XML files (default: current directory)",
+    help="Output directory for generated XML files (default: beside the template)",
 )
 @click.option(
     "--dry-run",
@@ -444,7 +453,7 @@ def main(
         )
         sys.exit(2)
 
-    # Step 7: Validate XML template against XSD schema
+    # Step 7: Confirm the XSD schema loads cleanly
     _validate_schema(
         logger, xml_template_file_path, xsd_schema_file_path, xml_message_type
     )
