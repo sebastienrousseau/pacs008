@@ -36,6 +36,7 @@ from pacs008.constants import (
     APP_NAME as title,
 )
 from pacs008.constants import (
+    VERSION,
     valid_xml_types,
 )
 from pacs008.context.context import Context
@@ -291,6 +292,7 @@ def _generate_xml_files(
     ),
     context_settings={"help_option_names": ["-h", "--help"]},
 )
+@click.version_option(VERSION, "-V", "--version", prog_name="pacs008")
 @click.option(
     "-t",
     "--xml-message-type",

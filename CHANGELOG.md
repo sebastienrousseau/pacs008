@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.19] - 2026-12-31
+
+### Added
+
+- A manual page, `pacs008(1)`. `make man` generates it from the
+  parser of the command line, with `scripts/gen_cli_docs.py`; what the
+  parser does not know (exit status, examples) is in
+  `scripts/man_pages.py`. A test compares the page with `--help`, in both
+  directions.
+- `GNUmakefile`: `make install` and `make uninstall` with `PREFIX` and
+  `DESTDIR` for the launcher and its page, as in pain001. `make man-check`,
+  run in CI, installs into an empty folder and fails when a program has
+  no page or `man` gives a warning.
+- `pacs008 --version` and `-V` print the version.
+
+### Changed
+
+- With GNU make, `make install` is now the Unix install. For the Python
+  dependencies, use `make dev` or `poetry install`.
+- Dependency updates folded from Dependabot (#121 to #130), at the
+  newest version the ranges allow: fastapi 0.170.8, pyarrow 27.0.0
+  (range widened to `<28`) and pygments 2.21.1 at runtime; hypothesis
+  6.179.0, mypy 2.5.0, pylint 4.2.1, ruff 0.17.8 and types-jsonschema
+  4.26.0.20261230 for development; pydata-sphinx-theme 0.25.0 (range
+  widened to `<0.26`) for the docs; and codecov-action 7.2.0.
+
+### Security
+
+- `pyarrow >= 26.0.1`: earlier releases have the critical advisory
+  GHSA-9v8h-qqgm-4m35.
+
 ## [0.0.18] - 2026-12-08
 
 ### Changed
